@@ -6,51 +6,38 @@
     <style>
         :root { --ri-red: #cc0000; --ri-bg: #050505; --ri-panel: #111; --ri-border: #2a2a2a; --text: #e0e0e0; }
         body { background: var(--ri-bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; transition: 0.5s; }
-        
         body.lockdown-active { box-shadow: inset 0 0 100px #ff0000; border: 4px solid #ff0000; animation: pulse-red 1.5s infinite; }
         @keyframes pulse-red { 0% { box-shadow: inset 0 0 40px #660000; } 50% { box-shadow: inset 0 0 120px #ff0000; } 100% { box-shadow: inset 0 0 40px #660000; } }
-
-        /* BARS */
         #announcement-bar { display: none; background: rgba(204, 0, 0, 0.75); backdrop-filter: blur(4px); color: white; padding: 15px; text-align: center; font-weight: bold; z-index: 10000; position: fixed; top: 0; left: 0; width: 100%; letter-spacing: 2px; border-bottom: 1px solid rgba(255,255,255,0.2); animation: pulse-opacity 3s infinite; }
         #lockdown-bar { display: none; background: rgba(0, 0, 0, 0.85); color: #ff0000; padding: 15px; text-align: center; font-weight: 900; z-index: 10001; position: fixed; top: 0; left: 0; width: 100%; letter-spacing: 8px; border-bottom: 3px solid #ff0000; animation: rapid-flash 0.8s infinite; }
         @keyframes pulse-opacity { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
         @keyframes rapid-flash { 0%, 100% { background: rgba(0, 0, 0, 0.85); color: #ff0000; } 50% { background: rgba(180, 0, 0, 0.95); color: #fff; } }
-
         #sidebar { width: 280px; background: var(--ri-panel); border-right: 1px solid var(--ri-border); display: flex; flex-direction: column; height: 100%; z-index: 100; }
         .header { padding: 20px; border-bottom: 2px solid var(--ri-red); text-align: center; }
         nav { flex-grow: 1; overflow-y: auto; }
         nav button { width: 100%; background: none; border: none; color: #888; padding: 12px 20px; text-align: left; cursor: pointer; border-bottom: 1px solid #1a1a1a; font-size: 0.85rem; }
         nav button:hover, nav button.active { background: #1a1a1a; color: #fff; border-left: 4px solid var(--ri-red); }
-        
         #main { flex-grow: 1; padding: 80px 40px 40px; overflow-y: auto; position: relative; }
         .page { display: none; max-width: 1000px; margin: 0 auto; }
         .page.visible { display: block; }
         .card { background: #0d0d0d; border: 1px solid var(--ri-border); padding: 20px; margin-bottom: 20px; border-radius: 4px; position: relative; }
-        
         .dossier { background: #111; border: 1px solid #333; border-left: 5px solid var(--ri-red); margin-bottom: 30px; position: relative; }
         .dossier-header { background: #1a1a1a; padding: 10px 20px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
         .dossier-body { padding: 20px; color: #ccc; line-height: 1.6; white-space: pre-wrap; font-family: 'Consolas', monospace; }
         .dossier-footer { padding: 10px 20px; background: #0a0a0a; border-top: 1px solid #222; font-size: 0.75rem; color: #666; display: flex; justify-content: space-between; }
-
         #chat-window { height: 450px; background: #080808; border: 1px solid #222; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
         .msg { max-width: 70%; padding: 10px 15px; border-radius: 10px; font-size: 0.9rem; }
         .msg-left { align-self: flex-start; background: #222; }
         .msg-right { align-self: flex-end; background: var(--ri-red); }
         .msg-info { font-size: 0.65rem; margin-bottom: 4px; opacity: 0.7; font-weight: bold; }
-
-        .status-dot { height: 8px; width: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; background: #333; }
-        .online { background: #00ff00; box-shadow: 0 0 8px #00ff00; }
-
         input, select, textarea { width: 100%; background: #000; border: 1px solid var(--ri-border); color: #fff; padding: 10px; margin: 5px 0; }
         .btn { background: var(--ri-red); color: white; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
         th, td { border: 1px solid var(--ri-border); padding: 10px; text-align: left; }
         .hidden { display: none !important; }
-
         #lockdown-bar { display: none; background: #cc0000; color: #ffffff; padding: 20px 0; text-align: center; font-weight: 900; font-size: 2rem; z-index: 99999; position: fixed; top: 0; left: 0; width: 100%; letter-spacing: 12px; border-bottom: 5px solid #fff; animation: rapid-flash 0.6s infinite; pointer-events: none; }
     </style>
 </head><body>
-
     <div id="lockdown-bar">SYSTEM LOCKDOWN</div>
     <div id="announcement-bar"></div>
 
@@ -78,42 +65,11 @@
             </div>
         </div>
 
-        <div id="page-manage-users" class="page">
-            <h2>MASTER OVERRIDE</h2>
-            <div class="card" style="border: 2px solid var(--ri-red);">
-                <h3>EMERGENCY PROTOCOLS <span id="ld-stat" class="btn-status">DISABLED</span></h3>
-                <div style="display:flex; gap:10px; margin-bottom:10px;">
-                    <input type="text" id="ann-in" placeholder="Enter flashing broadcast message...">
-                    <button class="btn" onclick="postAnn()">BROADCAST</button>
-                    <button class="btn" style="background:#333" onclick="set(ref(db, 'announcement'), '')">WIPE</button>
-                </div>
-                <button class="btn btn-danger" style="width:100%; font-size:1.1rem;" onclick="toggleLockdown()">TOGGLE LOCKDOWN SYSTEM</button>
-            </div>
-
-            <div class="card">
-                <h3>AUTHORIZE OPERATIVE</h3>
-                <input type="text" id="new-u" placeholder="Name">
-                <input type="text" id="new-p" placeholder="Pass">
-                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
-                    <select id="new-r"><option value = "Overseer">Overseer</option><option value="Director">Director</option><option value="Deputy Director">Deputy Director</option><option value="Supervisor">Supervisor</option><option value="Special Agent">Special Agent</option><option value="Field Agent">Field Agent</option><option value="Junior Agent">Junior Agent</option><option value="Initiate">Initiate</option></select>
-                    <select id="new-d"><option value="High Command">High Command</option><option value="N/A">N/A</option><option value="Academy">Academy</option></select>
-                    <select id="new-o"><option value="None">None</option><option value="INF">INF</option><option value="SOB">SOB</option><option value="RSF">RSF</option><option value="High Command">High Command</option></select>
-                </div>
-                <button class="btn" onclick="createUser()">AUTHORIZE</button>
-            </div>
-            <div class="card"><h3>REGISTRY</h3><table id="reg-table"><thead><tr><th>Name</th><th>Rank</th><th>Dept</th><th>Oversight</th><th>Action</th></tr></thead><tbody id="user-list"></tbody></table></div>
-        </div>
-
-        <div id="page-ax-logs" class="page">
-            <h2>AX SECURE LOGS</h2>
-            <div class="card"><table><thead><tr><th>Time</th><th>User</th><th>IP Address</th></tr></thead><tbody id="ax-list"></tbody></table></div>
-        </div>
-
         <div id="page-create" class="page">
             <div class="card">
                 <h3 id="form-header">ARCHIVE SUBMISSION</h3>
                 <input type="text" id="f-name" placeholder="Subject">
-                <select id="f-tab"><option value="High Command">High Command</option><option value="Academy">Academy</option><option value="Operations">Operations</option><option value="Documents">Documents</option><option value="Public Affairs">Public Affairs</option><option value="Reports">Reports</option></select>
+                <select id="f-tab"><option value="Operations">Operations</option><option value="Documents">Documents</option><option value="Public Affairs">Public Affairs</option></select>
                 <textarea id="f-text" style="height:250px;" placeholder="Dossier content..."></textarea>
                 <input type="file" id="f-upload">
                 <button class="btn" style="width:100%; margin-top:10px;" onclick="processSubmission()">FILE RECORD</button>
@@ -121,16 +77,7 @@
         </div>
 
         <div id="page-dept" class="page"><h2 id="dept-title">ARCHIVE</h2><div id="list-files"></div></div>
-        
-        <div id="page-personnel" class="page">
-            <h2>PERSONNEL DIRECTORY</h2>
-            <div class="card">
-                <table><thead><tr><th>Status</th><th>User</th><th>Rank</th><th>Oversight</th><th>Dept</th></tr></thead><tbody id="personnel-body"></tbody></table>
-            </div>
-        </div>
 
-        <div id="page-audit" class="page"><h2>AUDIT LOGS</h2><div class="card"><table><tbody id="audit-list"></tbody></table></div></div>
-        
         <div id="page-chat" class="page">
             <h2>GLOBAL COMMS</h2>
             <div id="chat-window"></div>
@@ -147,202 +94,51 @@
         const firebaseConfig = { apiKey: "AIzaSyC3eKgmlJzc-0uvSbOPLeUIt7XosKyOmGw", authDomain: "isb-command-portal.firebaseapp.com", projectId: "isb-command-portal", databaseURL: "https://sim-official-default-rtdb.firebaseio.com" };
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        let currentSession = null, cloudUsers = [], masterTS = 0, editingFileId = null;
-
+        let currentSession = null, cloudUsers = [], editingFileId = null;
         const AUTH_LEVELS = ["Director", "Deputy Director", "Executive Director", "Site Manager", "Supervisor"];
-
-        onValue(ref(db, 'lockdown'), (snapshot) => {
-            const active = snapshot.val();
-            const bar = document.getElementById('lockdown-bar');
-            if (active) {
-                bar.style.display = 'block';
-                document.body.classList.add('lockdown-active');
-                
-                // LIVE KICK: If active and user is logged in but NOT High Command
-                if (currentSession && currentSession.d !== "High Command") {
-                    currentSession = null;
-                    document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
-                    document.getElementById('page-login').classList.add('visible');
-                    document.getElementById('secure-nav').classList.add('hidden');
-                    alert("CRITICAL: SYSTEM LOCKDOWN INITIATED. SESSION TERMINATED.");
-                }
-            } else {
-                bar.style.display = 'none';
-                document.body.classList.remove('lockdown-active');
-            }
-        });
-
-        window.toggleLockdown = () => {
-            if (currentSession.d !== "High Command") {
-                alert("ACCESS DENIED: ONLY HIGH COMMAND PERSONNEL MAY INITIATE LOCKDOWN.");
-                return;
-            }
-
-            onValue(ref(db, 'lockdown'), (snapshot) => {
-                const newState = !snapshot.val();
-                set(ref(db, 'lockdown'), newState);
-                
-                const action = newState ? "ACTIVATED LOCKDOWN" : "DEACTIVATED LOCKDOWN";
-                push(ref(db, 'audit'), { 
-                    t: new Date().toLocaleString(), 
-                    u: currentSession.u, 
-                    a: action, 
-                    f: "SYSTEM" 
-                });
-            }, { onlyOnce: true });
-        };
 
         window.login = async () => {
             const u = document.getElementById('user-in').value, p = document.getElementById('pass-in').value;
-            let user = cloudUsers.find(x => x.u === u && x.p === p) || (u === "My_AtlasX" && p === "J!kkl@sIntelligence" ? {u:"My_AtlasX", r:"Site Manager", d:"High Command", o:"High Command", id:"master"} : null);
-            
+            let user = cloudUsers.find(x => x.u === u && x.p === p);
             if(user) {
-                // LOGIN PREVENTION: Check lockdown status before finishing login
-                const ldSnap = await get(ref(db, 'lockdown'));
-                if (ldSnap.val() && user.d !== "High Command") {
-                    alert("TERMINAL UNAVAILABLE: SYSTEM IS UNDER LOCKDOWN.");
-                    return;
-                }
-
                 currentSession = user;
                 document.getElementById('user-display').innerText = `${u} [${user.r}]`;
                 document.getElementById('secure-nav').classList.remove('hidden');
-                
-                const ipRes = await fetch('https://api.ipify.org?format=json').catch(()=>({json:()=>({ip:'HIDDEN'})}));
-                const ipData = await ipRes.json();
-                push(ref(db, 'ax_logs'), { t: new Date().toLocaleString(), u: u, ip: ipData.ip });
-
-                const isHC = ["Director", "Deputy Director", "Executive Director", "Site Manager"].includes(user.r);
-                if(isHC) { document.getElementById('nav-admin').classList.remove('hidden'); document.getElementById('nav-audit').classList.remove('hidden'); }
-                if(AUTH_LEVELS.includes(user.r)) document.getElementById('nav-create').classList.remove('hidden');
-                if(u === "My_AtlasX") document.getElementById('nav-ax-logs').classList.remove('hidden');
-                
                 window.router('chat');
-                const path = user.id === 'master' ? 'presence/master' : `users/${user.id}/lastSeen`;
+                const path = `users/${user.id}/lastSeen`;
                 setInterval(() => set(ref(db, path), Date.now()), 30000);
             } else alert("INVALID CREDENTIALS");
         };
 
         window.router = (id) => {
-            // NAVIGATION BLOCK: Verify lockdown status on every page change
-            get(ref(db, 'lockdown')).then((snap) => {
-                if (snap.val() && currentSession.d !== "High Command") {
-                    alert("ACCESS DENIED: ARCHIVES SEALED DURING LOCKDOWN.");
-                    return;
-                }
-
-                if(id === 'create' && !AUTH_LEVELS.includes(currentSession.r)) return;
-                document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
-                if(id.startsWith('dept-')) {
-                    const target = id.replace('dept-', '');
-                    document.getElementById('dept-title').innerText = target.toUpperCase() + " ARCHIVE";
-                    document.getElementById('page-dept').classList.add('visible');
-                    onValue(ref(db, 'files'), (snap) => {
-                        const cont = document.getElementById('list-files'); cont.innerHTML = "";
-                        const data = snap.val(); if(!data) return;
-                        Object.keys(data).forEach(k => {
-                            const f = data[k];
-                            if(f.targetTab === target) {
-                                let attach = f.fileData ? `<button class="btn" style="background:#222; font-size:0.7rem; margin-top:10px;" onclick="window.downloadFile('${f.fileData}', '${f.fileName}')">💾 DOWNLOAD</button>` : '';
-                                let controls = AUTH_LEVELS.includes(currentSession.r) ? `
-                                    <div style="display:flex; gap:10px;">
-                                        <div class="btn" style="background:#444; font-size:0.7rem;" onclick="window.prepEdit('${k}')">EDIT</div>
-                                        <div class="delete-btn" style="cursor:pointer; color:var(--ri-red); font-weight:bold; font-size:0.7rem;" onclick="window.prepDelete('${k}', '${f.name}')">TERMINATE</div>
-                                    </div>` : '';
-
-                                cont.innerHTML += `
-                                    <div class="dossier">
-                                        <div class="dossier-header"><span>RECORD #${k.substring(1,6)}</span>${controls}</div>
-                                        <div class="dossier-body"><h3>${f.name}</h3>${f.content}<br>${attach}</div>
-                                        <div class="dossier-footer"><span>BY: ${f.by}</span>${f.lastEdited ? `<span style="color:#888;">REVISED: ${f.lastEdited}</span>` : ''}</div>
-                                    </div>`;
-                            }
-                        });
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
+            if(id.startsWith('dept-')) {
+                const target = id.replace('dept-', '');
+                document.getElementById('dept-title').innerText = target.toUpperCase() + " ARCHIVE";
+                document.getElementById('page-dept').classList.add('visible');
+                onValue(ref(db, 'files'), (snap) => {
+                    const cont = document.getElementById('list-files'); cont.innerHTML = "";
+                    const data = snap.val(); if(!data) return;
+                    Object.keys(data).forEach(k => {
+                        const f = data[k];
+                        if(f.targetTab === target) {
+                            let attach = f.fileData ? `<button class="btn" style="background:#222; font-size:0.7rem; margin-top:10px;" onclick="window.downloadFile('${f.fileData}', '${f.fileName}')">⬇ DOWNLOAD</button>` : '';
+                            cont.innerHTML += `<div class="dossier"><div class="dossier-header"><span>RECORD #${k.substring(1,6)}</span></div><div class="dossier-body"><h3>${f.name}</h3>${f.content}<br>${attach}</div><div class="dossier-footer"><span>BY: ${f.by}</span>${f.lastEdited ? `<span style="color:#888;">REVISED: ${f.lastEdited}</span>` : ''}</div></div>`;
+                        }
                     });
-                } else { document.getElementById('page-'+id).classList.add('visible'); }
-            });
+                });
+            } else { document.getElementById('page-'+id).classList.add('visible'); }
         };
 
-        window.prepEdit = (id) => {
-            onValue(ref(db, `files/${id}`), (snap) => {
-                const f = snap.val(); if(!f) return;
-                editingFileId = id;
-                document.getElementById('f-name').value = f.name;
-                document.getElementById('f-tab').value = f.targetTab;
-                document.getElementById('f-text').value = f.content;
-                document.getElementById('form-header').innerText = "REVISE RECORD";
-                window.router('create');
-            }, { onlyOnce: true });
-        };
-
-        window.processSubmission = async () => {
-            const name = document.getElementById('f-name').value, tab = document.getElementById('f-tab').value, txt = document.getElementById('f-text').value, fileIn = document.getElementById('f-upload').files[0];
-            if(!name || !txt) return alert("MISSING DATA");
-
-            let fileData = null, fileName = null;
-            if(fileIn) {
-                fileName = fileIn.name;
-                fileData = await new Promise((res) => { const reader = new FileReader(); reader.onload = (e) => res(e.target.result); reader.readAsDataURL(fileIn); });
-            }
-
-            const payload = { name, targetTab: tab, content: txt, lastEdited: new Date().toLocaleString() };
-            if(fileData) { payload.fileData = fileData; payload.fileName = fileName; }
-
-            if(editingFileId) {
-                update(ref(db, `files/${editingFileId}`), payload);
-                push(ref(db, 'audit'), { t: new Date().toLocaleString(), u: currentSession.u, a: "REVISED", f: name });
-                editingFileId = null;
-                document.getElementById('form-header').innerText = "ARCHIVE SUBMISSION";
-            } else {
-                payload.by = currentSession.u;
-                push(ref(db, 'files'), payload);
-                push(ref(db, 'audit'), { t: new Date().toLocaleString(), u: currentSession.u, a: "ARCHIVED", f: name });
-            }
-
-            document.getElementById('f-name').value = ""; document.getElementById('f-text').value = "";
-            alert("RECORD SYNCHRONIZED");
-            window.router('dept-' + tab);
-        };
-
-        window.updateUserVal = (id, field, val) => update(ref(db, `users/${id}`), { [field]: val });
-        
-        window.revokeUser = (id) => {
-            if(confirm("Confirm revocation of access?")) {
-                remove(ref(db, `users/${id}`));
-                push(ref(db, 'audit'), { t: new Date().toLocaleString(), u: currentSession.u, a: "REVOKED ACCESS", f: id });
-            }
-        };
-
-        onValue(ref(db, 'presence/master'), snap => masterTS = snap.val() || 0);
-
+        window.downloadFile = (d, n) => { const a = document.createElement('a'); a.href = d; a.download = n; a.click(); };
         onValue(ref(db, 'users'), (snap) => {
             cloudUsers = snap.val() ? Object.keys(snap.val()).map(k => ({...snap.val()[k], id: k})) : [];
-            const isOnline = (ts) => ts && (Date.now() - ts) < 65000;
-            const atlasRow = `<tr><td><div class="status-dot ${isOnline(masterTS)?'online':''}"></div></td><td>My_AtlasX</td><td>Site Manager</td><td>High Command</td><td>High Command</td><td>SYSTEM</td></tr>`;
-            
-            document.getElementById('personnel-body').innerHTML = atlasRow + cloudUsers.map(u => `<tr><td><div class="status-dot ${isOnline(u.lastSeen)?'online':''}"></div></td><td>${u.u}</td><td>${u.r}</td><td>${u.o||'None'}</td><td>${u.d}</td></tr>`).join('');
-            
-            document.getElementById('user-list').innerHTML = cloudUsers.map(u => `<tr>
-                <td>${u.u}</td>
-                <td><select onchange="updateUserVal('${u.id}', 'r', this.value)"><option value="${u.r}">${u.r}</option><option value = "Overseer">Overseer</option><option value="Director">Director</option><option value="Deputy Director">Deputy Director</option><option value="Supervisor">Supervisor</option><option value="Special Agent">Special Agent</option><option value="Field Agent">Field Agent</option><option value="Junior Agent">Junior Agent</option><option value="Initiate">Initiate</option></select></td>
-                <td><select onchange="updateUserVal('${u.id}', 'd', this.value)"><option value="${u.d}">${u.d}</option><option value="High Command">High Command</option><option value="Academy">Academy</option><option value="Operations">Operations</option><option value="IAD">IAD</option><option value="Public Affairs">Public Affairs</option><option value="Regular">Regular</option></select></td>
-                <td><select onchange="updateUserVal('${u.id}', 'o', this.value)"><option value="${u.o}">${u.o}</option><option value="None">None</option><option value="INF">INF</option><option value="SOB">SOB</option><option value="RSF">RSF</option><option value="High Command">High Command</option></select></td>
-                <td><button class="btn" style="background:#444; padding:5px 10px;" onclick="window.revokeUser('${u.id}')">REVOKE</button></td>
-            </tr>`).join('');
         });
-
-        window.prepDelete = (id, name) => { if(confirm("Purge record?")) { remove(ref(db, `files/${id}`)); push(ref(db, 'audit'), { t: new Date().toLocaleString(), u: currentSession.u, a: "PURGED", f: name }); } };
-        window.downloadFile = (d, n) => { const a = document.createElement('a'); a.href = d; a.download = n; a.click(); };
-        window.postAnn = () => set(ref(db, 'announcement'), document.getElementById('ann-in').value);
-        onValue(ref(db, 'announcement'), s => { const b = document.getElementById('announcement-bar'); b.innerText = s.val(); b.style.display = s.val() ? 'block' : 'none'; });
         onValue(ref(db, 'chat'), snap => {
             const win = document.getElementById('chat-window');
             win.innerHTML = Object.values(snap.val()||{}).map(m => `<div class="msg ${m.u === currentSession?.u ? 'msg-right' : 'msg-left'}"><div class="msg-info">${m.u}</div>${m.m}</div>`).join('');
             win.scrollTop = win.scrollHeight;
         });
         window.sendChat = () => { const inp = document.getElementById('chat-in'); if(inp.value) { push(ref(db, 'chat'), { u: currentSession.u, m: inp.value }); inp.value = ""; } };
-        onValue(ref(db, 'ax_logs'), snap => document.getElementById('ax-list').innerHTML = Object.values(snap.val()||{}).reverse().map(l=>`<tr><td>${l.t}</td><td>${l.u}</td><td>${l.ip}</td></tr>`).join(''));
-        onValue(ref(db, 'audit'), snap => document.getElementById('audit-list').innerHTML = Object.values(snap.val()||{}).reverse().map(l=>`<tr><td>${l.t}</td><td>${l.u}</td><td>${l.a}</td><td>${l.f}</td></tr>`).join(''));
-        window.createUser = () => push(ref(db, 'users'), { u: document.getElementById('new-u').value, p: document.getElementById('new-p').value, r: document.getElementById('new-r').value, d: document.getElementById('new-d').value, o: document.getElementById('new-o').value, lastSeen: 0 });
     </script>
 </body></html>
